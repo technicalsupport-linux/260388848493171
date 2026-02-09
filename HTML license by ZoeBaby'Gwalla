@@ -1,0 +1,111 @@
+3D Web Game Build Hub
+Companion documentation and build guide for a 3D HTML5/WebGL game based on the Oculus CrypticCabinet sample repository. This app is a project hub, not the game runtime.
+This hub documents a 3D puzzle and escape-room style game designed for modern browsers using HTML5 and WebGL. The gameplay, art, and interaction patterns draw inspiration from the Oculus CrypticCabinet Unity sample.
+The project treats the Oculus CrypticCabinet repository as a dependency and reference implementation.
+The final deliverable is a browser-based build that operates in any standard WebGL-capable environment, including desktop browsers and VR-enabled browsers where supported.
+Platform: HTML5/WebGL (runs in the browser)
+Rendering: 3D graphics rendered via WebGL (e.g., through a game engine or custom rendering layer)
+Reference dependency: Oculus CrypticCabinet Unity sample (puzzles, interaction patterns, and scene structure used as a guide)
+Tooling: Source tree includes a .vscode folder for workspace configuration and a build.rs build script to orchestrate compilation and asset processing.
+
+Add a Page
+
+Project Structure
+Project Structure Overview
+High-level layout of the 3D HTML5/WebGL game workspace, including .vscode and build.rs roles.
+/src/ – Core game source code targeting WebGL/HTML5 (game loop, rendering integration, input handling, scene management, puzzle logic).
+/assets/ – 3D models, textures, audio, shaders, and UI assets. These may be exported or adapted from the CrypticCabinet Unity project.
+/web/ – Browser-facing shell: HTML entry point, CSS, and JavaScript/TypeScript glue code that bootstraps the WebGL canvas and loads the compiled game.
+/tools/ – Optional helper scripts for asset conversion, baking, or validation.
+/.vscode/ – Editor configuration specific to Visual Studio Code.
+build.rs – Build script that coordinates compilation, asset processing, and WebGL/HTML5 packaging.
+Cargo.toml / package.json / other manifests – Dependency declarations, build targets, and metadata, depending on the chosen toolchain.
+.vscode folder contains workspace-specific configuration for Visual Studio Code users.
+settings.json – Project-level editor settings like default formatter, line endings, indentation, and file associations for shader or scene files.
+extensions.json – Recommended extensions such as Rust Analyzer, ESLint, Prettier, C# tools, shader language support, and WebGL/GLSL helpers.
+launch.json – Debug launch configurations, including launching a local dev server with browser debugger for WebGL builds and attaching to Node-based build tools or asset pipelines.
+tasks.json – VS Code tasks wrapping common commands like npm run dev/build for JS/TS tooling, cargo build/run for Rust, and custom asset conversion or validation scripts.
+The purpose of the .vscode folder is to provide every contributor with a consistent, one-click workflow for editing, building, and debugging the WebGL game.
+The build.rs file is a build script executed by the Rust build system (Cargo) before compiling the main crate, or used in a similar role by your chosen toolchain. In this project, it serves as an automation layer for the WebGL/HTML5 build pipeline. Typical responsibilities include:
+Asset preprocessing:
+Copying or transforming assets exported from the CrypticCabinet Unity project into the /assets/ directory.
+Compressing textures, baking lightmaps, or generating optimized asset bundles for WebGL.
+Code generation:
+Generating bindings or glue code for WebAssembly/WebGL integration.
+Emitting configuration files (e.g., JSON descriptors for scenes, puzzles, or localization).
+Environment configuration:
+Reading environment variables (e.g., BUILD_PROFILE, TARGET) and adjusting optimization levels or feature flags.
+Output preparation:
+Ensuring that the compiled WebAssembly modules, JavaScript loader, and assets are copied into /web/dist/ or a similar output directory ready for deployment.
+By centralizing these steps in build.rs, the project ensures that a single build command produces a consistent, reproducible WebGL/HTML5 bundle that mirrors the CrypticCabinet experience in the browser.
+
+Add a Page
+
+Setup & Build
+Setup & Build: HTML5/WebGL
+Step-by-step instructions for cloning the project, configuring dependencies, and producing a WebGL/HTML5 build.
+Git – For cloning the project and the Oculus CrypticCabinet sample.
+Visual Studio Code – Recommended editor to take advantage of the .vscode workspace configuration.
+Rust toolchain (if using build.rs via Cargo):
+Install from https://rustup.rs.
+Add the WebAssembly target, for example:
+rustup target add wasm32-unknown-unknown
+Node.js + npm or pnpm – For running a local dev server and bundling the /web frontend if applicable.
+Web browser with WebGL enabled – Latest Chrome, Firefox, or Edge.
+Unity Editor – To open the CrypticCabinet sample and inspect scenes, prefabs, and puzzle logic when adapting content.
+Graphics tools (e.g., Blender, Photoshop, GIMP) – For editing 3D models and textures before importing into /assets.
+2. Clone the repositories
+Clone this project (the 3D Web Game Build Hub codebase):
+git clone <YOUR_3D_WEB_GAME_REPO_URL>
+cd <YOUR_3D_WEB_GAME_REPO_DIR>
+Clone the Oculus CrypticCabinet sample as a reference/dependency (if not already available locally):
+git clone https://github.com/oculus-samples/Unity-CrypticCabinet.git
+You can keep the CrypticCabinet repo in a sibling directory or reference it via a configurable path (e.g., environment variable or config file) that your asset import tools and/or build.rs can read when pulling assets or configuration from the Unity project.
+Install Rust dependencies (if using Cargo):
+Ensure Cargo.toml lists all required crates for WebAssembly/WebGL integration (e.g., wasm-bindgen, web-sys, js-sys, or engine-specific crates).
+Run:
+cargo fetch
+Install web/frontend dependencies (if using Node tooling):
+From the /web directory:
+cd web
+npm install
+or
+pnpm install
+Open the workspace in VS Code:
+From the project root:
+code .
+VS Code will automatically load the .vscode settings, tasks, and launch configurations.
+If the project expects a path to the CrypticCabinet repo, set it via environment variable or config file, for example:
+export CRYPTIC_CABINET_PATH=../Unity-CrypticCabinet
+Update any project-specific configuration files (e.g., config/paths.json) so that asset import scripts and build.rs can locate the Unity project when needed.
+4. Run the build.rs script and compile for WebGL/HTML5
+When using Rust and build.rs:
+Ensure build.rs is declared in Cargo.toml under the [package] section.
+From the project root, trigger the build script and compile the project:
+During this process, build.rs will:
+If you have VS Code tasks configured, you can also run the corresponding Build task from the Command Palette (Ctrl+Shift+P → Run Task).
+Run the following commands:
+Debug build targeting WebAssembly:
+cargo build --target wasm32-unknown-unknown
+Release build for optimized WebGL/HTML5 output:
+cargo build --release --target wasm32-unknown-unknown
+Preprocess and copy assets into the appropriate output directory (e.g., /web/dist/assets).
+Generate any required bindings or configuration files.
+Ensure that the final .wasm module and associated JavaScript loader are placed where the /web frontend expects them.
+5. Bundle and serve the WebGL/HTML5 build
+Once the core game has been compiled and assets prepared:
+From the /web directory, build the browser bundle (if applicable):
+cd web
+npm run build
+# or
+npm run dev  # for a development server with hot reload
+Typical setups will:
+Place the final HTML, CSS, JavaScript, and .wasm files into /web/dist/.
+Reference the WebGL canvas and loader script from index.html.
+To test locally:
+Start a dev server (if not already running):
+npm run dev
+Open the printed local URL (e.g., http://localhost:5173 or http://localhost:300) in a WebGL-capable browser.
+You should see the game’s loading screen, followed by the 3D scene inspired by CrypticCabinet running in the browser.
+
+Add a Page
